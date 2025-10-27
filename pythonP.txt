@@ -1,0 +1,85 @@
+import turtle
+import random
+import time
+
+# Game constants
+COLORS = ["red", "blue", "green", "purple"]
+NAMES = ["Flash", "Speedy", "Zippy", "Dash"]
+START_X, FINISH_X = -300, 250
+
+# Setup screen and create a turtle
+screen = turtle.Screen()
+screen.setup(800, 600)
+screen.bgcolor("forestgreen")
+screen.title("Turtle Racing Game")
+screen.tracer(0)
+
+def create_turtle(shape, color, x=0, y=0):
+    t = turtle.Turtle(shape)
+    t.color(color)
+    t.penup()
+    t.goto(x, y)
+    return t
+
+# Draw track (simplified)
+track = create_turtle("classic", "white")
+track.hideturtle()
+track.pensize(3)
+for y in [-200, 200]:  # Top and bottom borders
+    track.goto(START_X, y)
+    track.pendown()
+    track.goto(FINISH_X + 50, y)
+    track.penup()
+track.goto(FINISH_X, 200)  # Finish line
+track.pendown()
+track.goto(FINISH_X, -200)
+track.penup()
+
+# Create racers
+racers = []
+for i, (color, name) in enumerate(zip(COLORS, NAMES)):
+    y = 150 - i * 100  # Evenly space racers
+    racer = create_turtle("turtle", color, START_X, y)
+    racer.name, racer.color = name, color
+    writer = create_turtle("classic", color, START_X - 60, y)
+    writer.hideturtle()
+    writer.write(name, align="right", font=("Arial", 12, "bold"))
+    racers.append(racer)
+
+# Get user bet
+options = "\n".join([f"- {color}" for color in COLORS])
+user_bet = screen.textinput("Place Your Bet", f"Which turtle will win?\n{options}").lower()
+
+# Countdown
+counter = create_turtle("classic", "white")
+counter.hideturtle()
+for count in ["3", "2", "1", "GO!"]:
+    counter.clear()
+    counter.write(count, align="center", font=("Arial", 40, "bold"))
+    screen.update()
+    time.sleep(0.7)
+counter.clear()
+
+# Race
+winner = None
+while not winner:
+    for racer in racers:
+        racer.forward(random.randint(1, 10))
+        if racer.xcor() >= FINISH_X and not winner:
+            winner = racer
+            for _ in range(10):  # Victory spin
+                winner.left(36)
+                screen.update()
+                time.sleep(0.05)
+    screen.update()
+    time.sleep(0.05)
+
+# Show result
+result = create_turtle("classic", "white")
+result.hideturtle()
+win_text = "You won!" if winner.color == user_bet else "You lost!"
+result.write(f"{winner.name} wins! {win_text}", align="center", font=("Arial", 24, "bold"))
+
+# Play again or exit
+screen.exitonclick()
+  
